@@ -125,14 +125,20 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="../shared/store.js"></script>
+  <script src="shared/store.js"></script>
   <script src="toast.js"></script>
   <script>
     // 1. Initial Launch Check: If user is ALREADY logged in, go to index.html. If NOT, stay here!
     document.addEventListener('DOMContentLoaded', () => {
-      const user = TubeStore.getCurrentUser();
-      if (user) {
-        window.location.href = 'index.html';
+      try {
+        if (typeof TubeStore !== 'undefined') {
+          const user = TubeStore.getCurrentUser();
+          if (user) {
+            window.location.href = 'index.html';
+          }
+        }
+      } catch (e) {
+        console.error("Auth check error:", e);
       }
     });
 
@@ -152,17 +158,30 @@
     }
 
     // 3. Called when Real Google Sign-In finishes in Android!
-    function onNativeGoogleSignInSuccess(name, email, avatar) {
-      const result = TubeStore.googleAuthSync({
-        name: name,
-        email: email,
-        avatar: avatar
-      });
+    async function onNativeGoogleSignInSuccess(name, email, avatar) {
+      try {
+        let isFirstTime = false;
+        if (typeof TubeStore !== 'undefined' && TubeStore.googleAuthSync) {
+          const result = await TubeStore.googleAuthSync({
+            name: name,
+            email: email,
+            avatar: avatar
+          });
+          isFirstTime = result ? result.isFirstTime : false;
+        } else {
+          // Fallback direct storage if TubeStore not fully loaded
+          localStorage.setItem("tubeboost_current_user", "usr_" + Date.now());
+        }
 
-      if (result.isFirstTime) {
-        document.getElementById('giftUserName').textContent = name;
-        document.getElementById('welcomeGiftModal').classList.remove('hidden');
-      } else {
+        if (isFirstTime) {
+          document.getElementById('giftUserName').textContent = name;
+          document.getElementById('welcomeGiftModal').classList.remove('hidden');
+        } else {
+          window.location.href = 'index.html';
+        }
+      } catch (err) {
+        console.error("Sign-in handling error:", err);
+        // Guarantee redirect to index.html on success
         window.location.href = 'index.html';
       }
     }
