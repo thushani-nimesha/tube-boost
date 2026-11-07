@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Campaign - TubeBoost</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="noscroll.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-rose-500 selection:text-white">
+
+  <!-- Top App Bar -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+    <button onclick="navigateTab('earn')" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white">
+      <i class="fa-solid fa-arrow-left text-sm"></i>
+    </button>
+    <div class="text-center">
+      <h2 class="text-sm font-bold text-white">Promote YouTube Video</h2>
+      <p class="text-[10px] text-slate-400">1,500 Coins Full Growth Packages</p>
+    </div>
+    <div class="bg-amber-500/10 border border-amber-500/30 rounded-full px-2.5 py-1 flex items-center space-x-1">
+      <i class="fa-solid fa-coins text-amber-400 text-xs"></i>
+      <span id="userCoinsHeader" class="text-xs font-bold text-amber-300">0</span>
+    </div>
+  </header>
+
+  <main class="flex-1 p-4 pb-28 overflow-y-auto max-w-lg mx-auto w-full">
+
+    <!-- Step 1: Video URL Input -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl mb-4">
+      <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+        1. Paste YouTube Video Link
+      </label>
+      <div class="relative">
+        <input id="videoUrlInput" type="text" placeholder="https://youtu.be/... or https://youtube.com/watch?v=..." 
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 transition pr-20">
+        <button onclick="fetchVideoPreview()" class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition">
+          Fetch
+        </button>
+      </div>
+
+      <!-- Preview Card -->
+      <div id="videoPreviewCard" class="mt-3 hidden p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex space-x-3 items-center">
+        <img id="previewThumbnail" src="" class="w-20 h-14 object-cover rounded-lg bg-slate-800 flex-shrink-0" alt="">
+        <div class="min-w-0 flex-1">
+          <p id="previewTitle" class="text-xs font-bold text-white line-clamp-2 leading-tight">YouTube Video Title</p>
+          <span class="text-[10px] text-emerald-400 font-semibold mt-1 inline-flex items-center space-x-1">
+            <i class="fa-solid fa-circle-check text-[10px]"></i> <span>Verified YouTube Link</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Choose Preset Packages (Tailored around 1,500 Coins) -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl mb-4">
+      <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">
+        2. Select Promotion Package
+      </label>
+
+      <!-- Package Cards Grid -->
+      <div class="space-y-2.5">
+        
+        <!-- Package A: Standard 1,500 Coins Watch Pack -->
+        <label onclick="selectPackage('standard')" class="relative flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition bg-slate-950/70 border-rose-500/50 hover:border-rose-500" id="pkgCard_standard">
+          <div class="flex items-center space-x-3">
+            <input type="radio" name="pkgOption" value="standard" checked class="w-4 h-4 accent-rose-500">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-black text-white">Starter Watch Pack</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300">POPULAR</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">20 Views (1.0 Hr Watch Time - 3m each)</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-sm font-black text-amber-300">1,500</span>
+            <span class="text-[10px] text-slate-400 block -mt-0.5">Coins</span>
+          </div>
+        </label>
+
+        <!-- Package B: 1,500 Coins All-in-One Growth Pack (Views + Likes + Comments + Subs) -->
+        <label onclick="selectPackage('growth')" class="relative flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition bg-slate-950/40 border-slate-800 hover:border-slate-700" id="pkgCard_growth">
+          <div class="flex items-center space-x-3">
+            <input type="radio" name="pkgOption" value="growth" class="w-4 h-4 accent-rose-500">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-black text-white">Complete Engagement Pack</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300">ALL-IN-ONE</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">10 Views (3m) + 10 Likes + 5 Subs + 5 Comments</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-sm font-black text-amber-300">1,500</span>
+            <span class="text-[10px] text-slate-400 block -mt-0.5">Coins</span>
+          </div>
+        </label>
+
+        <!-- Package C: Custom Mode -->
+        <label onclick="selectPackage('custom')" class="relative flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition bg-slate-950/40 border-slate-800 hover:border-slate-700" id="pkgCard_custom">
+          <div class="flex items-center space-x-3">
+            <input type="radio" name="pkgOption" value="custom" class="w-4 h-4 accent-rose-500">
+            <div>
+              <span class="text-xs font-black text-white">Custom Target Builder</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">Choose your exact number of views, likes and subs</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-400">Flexible</span>
+          </div>
+        </label>
+
+      </div>
+
+      <!-- Custom Options (Shown only when 'custom' is selected) -->
+      <div id="customControlsSection" class="hidden mt-4 pt-3 border-t border-slate-800">
+        <div class="mb-3">
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-xs font-bold text-slate-300">Views (3 Mins Each):</span>
+            <span id="customViewsDisplay" class="text-xs font-black text-rose-400">20 Views (1,500 Coins)</span>
+          </div>
+          <input id="customViewsSlider" type="range" min="10" max="100" step="5" value="20" oninput="calculateCustom()" class="w-full accent-rose-500 cursor-pointer">
+        </div>
+
+        <div class="flex items-center justify-between py-1.5 border-t border-slate-800/80">
+          <label for="customLikesToggle" class="flex items-center space-x-2 cursor-pointer text-xs font-bold text-slate-300">
+            <input id="customLikesToggle" type="checkbox" onchange="calculateCustom()" class="w-4 h-4 rounded accent-rose-500">
+            <span>Add Likes (+25 Coins each)</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between py-1.5 border-t border-slate-800/80">
+          <label for="customSubsToggle" class="flex items-center space-x-2 cursor-pointer text-xs font-bold text-slate-300">
+            <input id="customSubsToggle" type="checkbox" onchange="calculateCustom()" class="w-4 h-4 rounded accent-rose-500">
+            <span>Add Channel Subscribers (+50 Coins each)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: SPEEDUP PRIORITY BOOSTER -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border-2 border-amber-500/50 p-4 shadow-xl mb-4">
+      <div class="flex items-start justify-between">
+        <div class="pr-3">
+          <div class="flex items-center space-x-1.5 mb-1">
+            <i class="fa-solid fa-bolt text-amber-400 text-sm"></i>
+            <h3 class="text-xs font-black text-amber-300 uppercase tracking-wider">SpeedUp Priority Booster</h3>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500 text-slate-950">FAST</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug">
+            Places your video at the <strong>very top of the feed</strong> with a 2X coin badge (+15 extra coins for viewers). Delivers views 3x faster!
+          </p>
+          <span class="inline-block mt-2 text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+            Flat Fee: +500 Coins
+          </span>
+        </div>
+
+        <!-- Toggle Switch -->
+        <label class="relative inline-flex items-center cursor-pointer mt-1">
+          <input id="speedupToggle" type="checkbox" onchange="updateSummary()" class="sr-only peer">
+          <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Step 4: Summary & Cost Calculation Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl mb-4">
+      <div class="flex justify-between items-center text-xs mb-2">
+        <span class="text-slate-400">Your Current Coins:</span>
+        <span id="userBalanceDisplay" class="font-bold text-amber-300">0 Coins</span>
+      </div>
+      <div class="flex justify-between items-center text-xs mb-2">
+        <span class="text-slate-400">Total Campaign Cost:</span>
+        <span id="totalCostDisplay" class="font-black text-rose-400 text-base">1,500 Coins</span>
+      </div>
+      <div id="balanceAlert" class="hidden mt-2 p-2 rounded-xl bg-red-500/10 border border-red-500/20 text-[11px] text-red-300 flex items-center space-x-1.5">
+        <i class="fa-solid fa-circle-exclamation text-red-400"></i>
+        <span>Insufficient coins! Watch more videos to reach 1,500 coins.</span>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button id="createCampaignBtn" onclick="submitCampaign()" class="w-full py-4 rounded-2xl font-black text-xs uppercase tracking-wider transition-all duration-300 bg-rose-600 hover:bg-rose-500 text-white shadow-xl shadow-rose-500/20 flex items-center justify-center space-x-2">
+      <i class="fa-solid fa-rocket"></i>
+      <span>Launch 1,500 Coin Campaign</span>
+    </button>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 px-6 py-2.5 flex items-center justify-between">
+    <button onclick="navigateTab('earn')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-play text-lg"></i>
+      <span class="text-[10px] mt-0.5">Watch</span>
+    </button>
+    <button onclick="navigateTab('campaign')" class="flex flex-col items-center text-rose-500 font-bold transition relative">
+      <div class="w-10 h-10 -mt-5 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30">
+        <i class="fa-solid fa-plus text-base"></i>
+      </div>
+      <span class="text-[10px] mt-0.5">Promote</span>
+    </button>
+    <button onclick="navigateTab('my-campaigns')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-chart-line text-lg"></i>
+      <span class="text-[10px] mt-0.5">Orders</span>
+    </button>
+    <button onclick="navigateTab('profile')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span class="text-[10px] mt-0.5">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="../shared/store.js"></script>
+  <script src="toast.js"></script>
+  <script>
+    let extractedVideoId = null;
+    let autoTitle = "";
+    let autoThumb = "";
+    let currentPackage = "standard"; // standard, growth, custom
+    let baseCost = 1500;
+
+    function initPage() {
+      const user = TubeStore.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      document.getElementById('userCoinsHeader').textContent = Number(user.coins || 0).toLocaleString();
+      document.getElementById('userBalanceDisplay').textContent = `${Number(user.coins || 0).toLocaleString()} Coins`;
+      updateSummary();
+    }
+
+    function extractYouTubeId(url) {
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function fetchVideoPreview() {
+      const url = document.getElementById('videoUrlInput').value.trim();
+      const vid = extractYouTubeId(url);
+
+      if (!vid) {
+        showToast("Invalid Link", "Please enter a valid YouTube video URL!", "warning");
+        return;
+      }
+
+      extractedVideoId = vid;
+      autoThumb = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+      autoTitle = "YouTube Video #" + vid;
+
+      document.getElementById('previewThumbnail').src = autoThumb;
+      document.getElementById('previewTitle').textContent = autoTitle;
+      document.getElementById('videoPreviewCard').classList.remove('hidden');
+      showToast("Video Verified", "Ready to promote your video!", "success");
+    }
+
+    function selectPackage(pkg) {
+      currentPackage = pkg;
+      
+      // Update UI borders
+      ['standard', 'growth', 'custom'].forEach(p => {
+        const card = document.getElementById(`pkgCard_${p}`);
+        if (p === pkg) {
+          card.className = "relative flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition bg-slate-950/70 border-rose-500/60 shadow-lg shadow-rose-500/10";
+          card.querySelector('input').checked = true;
+        } else {
+          card.className = "relative flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition bg-slate-950/40 border-slate-800 hover:border-slate-700";
+        }
+      });
+
+      const customSection = document.getElementById('customControlsSection');
+      if (pkg === 'custom') {
+        customSection.classList.remove('hidden');
+        calculateCustom();
+      } else {
+        customSection.classList.add('hidden');
+        baseCost = 1500;
+        updateSummary();
+      }
+    }
+
+    function calculateCustom() {
+      const views = parseInt(document.getElementById('customViewsSlider').value);
+      const hasLikes = document.getElementById('customLikesToggle').checked;
+      const hasSubs = document.getElementById('customSubsToggle').checked;
+
+      let subtotal = views * 75; // 75 per view
+      if (hasLikes) subtotal += (views * 25);
+      if (hasSubs) subtotal += (views * 50);
+
+      baseCost = subtotal;
+      document.getElementById('customViewsDisplay').textContent = `${views} Views (${subtotal.toLocaleString()} Coins)`;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const isBoosted = document.getElementById('speedupToggle').checked;
+      let finalCost = baseCost;
+
+      if (isBoosted) {
+        finalCost += 500; // Flat +500 Coins for Priority Booster
+      }
+
+      document.getElementById('totalCostDisplay').textContent = `${finalCost.toLocaleString()} Coins`;
+
+      const user = TubeStore.getCurrentUser();
+      const balance = user ? user.coins : 0;
+      const alertBox = document.getElementById('balanceAlert');
+      const submitBtn = document.getElementById('createCampaignBtn');
+
+      if (balance < finalCost) {
+        alertBox.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        alertBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      return finalCost;
+    }
+
+    function submitCampaign() {
+      const url = document.getElementById('videoUrlInput').value.trim();
+      if (!extractedVideoId) {
+        const vid = extractYouTubeId(url);
+        if (!vid) {
+          showToast("Missing URL", "Please enter a valid YouTube video URL!", "warning");
+          return;
+        }
+        extractedVideoId = vid;
+        autoThumb = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+        autoTitle = "My New YouTube Video #" + vid;
+      }
+
+      const totalCost = updateSummary();
+      const user = TubeStore.getCurrentUser();
+
+      if (user.coins < totalCost) {
+        showToast("Low Balance", "Insufficient coins! Watch more videos to earn coins.", "warning");
+        return;
+      }
+
+      const isBoosted = document.getElementById('speedupToggle').checked;
+
+      let targetViews = 20;
+      let targetLikes = 0;
+      let targetSubs = 0;
+      let targetComments = 0;
+
+      if (currentPackage === 'standard') {
+        targetViews = 20;
+      } else if (currentPackage === 'growth') {
+        targetViews = 10;
+        targetLikes = 10;
+        targetSubs = 5;
+        targetComments = 5;
+      } else if (currentPackage === 'custom') {
+        targetViews = parseInt(document.getElementById('customViewsSlider').value);
+        if (document.getElementById('customLikesToggle').checked) targetLikes = targetViews;
+        if (document.getElementById('customSubsToggle').checked) targetSubs = targetViews;
+      }
+
+      // Deduct coins
+      TubeStore.updateUserCoins(user.id, -totalCost);
+
+      // Create new Campaign
+      const newCampaign = {
+        id: "cmp_" + Date.now(),
+        userId: user.id,
+        userName: user.name,
+        videoUrl: url,
+        videoId: extractedVideoId,
+        videoTitle: autoTitle,
+        thumbnail: autoThumb,
+        watchDurationSec: 180,
+        rewardCoins: isBoosted ? 45 : 30,
+        isBoosted: isBoosted,
+        targetViews: targetViews,
+        completedViews: 0,
+        targetLikes: targetLikes,
+        completedLikes: 0,
+        targetSubs: targetSubs,
+        completedSubs: 0,
+        status: "active",
+        createdAt: Date.now()
+      };
+
+      TubeStore.addCampaign(newCampaign);
+
+      showToast("Campaign Launched!", isBoosted ? "Priority Boost Active! Placed at top of feed." : "1,500 Coin Campaign is now live!", "boost");
+      setTimeout(() => {
+        window.location.href = 'my-campaigns.html';
+      }, 1000);
+    }
+
+    function navigateTab(tab) {
+      if (tab === 'earn') window.location.href = 'index.html';
+      if (tab === 'campaign') window.location.href = 'campaign.html';
+      if (tab === 'my-campaigns') window.location.href = 'my-campaigns.html';
+      if (tab === 'profile') window.location.href = 'profile.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+  <script src="network-guard.js"></script>
+</body>
+</html>
+

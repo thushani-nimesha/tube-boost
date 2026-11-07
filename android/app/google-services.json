@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "56290977347",
+    "project_id": "tubeboost-3a5ca",
+    "storage_bucket": "tubeboost-3a5ca.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56290977347:android:466e38d801d692b82d16f6",
+        "android_client_info": {
+          "package_name": "com.tubeboost.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "56290977347-1kuud7kvc3cr1dnplcbbkbmeeh6ciggg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfVWh9AtLU-AEsj9bJPvA4XOinlG3DTHE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "56290977347-1kuud7kvc3cr1dnplcbbkbmeeh6ciggg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

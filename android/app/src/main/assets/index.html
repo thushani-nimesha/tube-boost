@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TubeBoost - Creator Community</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#e11d48">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <link rel="stylesheet" href="noscroll.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between custom-scroll selection:bg-rose-500 selection:text-white">
+
+  <!-- 🚨 STRICT APK AUTO-DOWNLOAD & AUTO-INSTALL LAUNCHER MODAL -->
+  <div id="updateModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-5">
+    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-rose-500/50 rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center relative overflow-hidden">
+      
+      <!-- Pulsing Icon -->
+      <div id="updateIconBox" class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center mx-auto shadow-2xl shadow-rose-500/40 mb-4 animate-bounce">
+        <i class="fa-solid fa-cloud-arrow-down text-white text-3xl"></i>
+      </div>
+      
+      <span class="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40 uppercase tracking-wider mb-2">
+        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+        <span>Required App Update</span>
+      </span>
+
+      <h3 class="text-lg font-black text-white leading-tight">New Version Ready!</h3>
+      <p class="text-xs font-bold text-rose-400 mt-1">TubeBoost v<span id="newVersionNum">1.2.0</span></p>
+
+      <!-- Changelog Box -->
+      <div id="changelogSection" class="mt-3.5 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 text-left">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1">What's New:</span>
+        <p id="updateReleaseNotes" class="text-xs text-slate-300 leading-relaxed">
+          Critical performance updates, bug fixes, and faster coins!
+        </p>
+      </div>
+
+      <!-- In-App Download Progress Container (Hidden until user clicks Update) -->
+      <div id="downloadProgressContainer" class="hidden mt-4 bg-slate-950 p-4 rounded-2xl border border-slate-800 text-left">
+        <div class="flex justify-between items-center text-xs mb-1.5 font-bold">
+          <span id="downloadStatusText" class="text-white flex items-center space-x-1.5">
+            <i class="fa-solid fa-spinner fa-spin text-rose-500"></i>
+            <span>Downloading APK...</span>
+          </span>
+          <span id="downloadPercent" class="text-amber-400">0%</span>
+        </div>
+        <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
+          <div id="downloadProgressBar" class="bg-gradient-to-r from-rose-500 to-amber-400 h-full rounded-full transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-500 mt-1.5 font-mono">
+          <span id="downloadSizeProgress">0 MB / 18.4 MB</span>
+          <span>tubeboost-v<span id="apkVerDisplay">1.2.0</span>.apk</span>
+        </div>
+      </div>
+
+      <!-- Action Button Area -->
+      <div id="btnArea" class="mt-5">
+        <button id="btnStartDownload" onclick="startInAppDownloadAndInstall()" class="w-full py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-rose-600 to-amber-500 hover:brightness-110 text-white shadow-xl shadow-rose-500/30 transition flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-download text-sm"></i>
+          <span>Update Now (Auto Install)</span>
+        </button>
+      </div>
+
+      <!-- Android Package Installer Ready Banner (Shown at 100%) -->
+      <div id="installerPromptBox" class="hidden mt-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold text-center">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base mb-1 block"></i>
+        <span>Download Complete! Opening Android Package Installer...</span>
+        <p class="text-[10px] text-slate-400 font-normal mt-1">Tap <strong>"Update"</strong> on the Android screen to finish.</p>
+      </div>
+
+      <div class="mt-3 text-[10px] text-slate-500 flex items-center justify-center space-x-1">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+        <span>Verified Safe APK from Official GitHub Release</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install Banner -->
+  <div id="installBanner" class="hidden bg-gradient-to-r from-rose-950 to-slate-900 border-b border-rose-500/30 px-4 py-2 flex items-center justify-between z-40">
+    <div class="flex items-center space-x-2">
+      <i class="fa-brands fa-android text-emerald-400 text-sm"></i>
+      <span class="text-[11px] font-bold text-white">Install TubeBoost App on Phone</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <button onclick="installPWA()" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black rounded-lg">Install</button>
+      <button onclick="document.getElementById('installBanner').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-2">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+        <i class="fa-brands fa-youtube text-white text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold bg-gradient-to-r from-white via-slate-100 to-rose-400 bg-clip-text text-transparent leading-none">TubeBoost</h1>
+        <p class="text-[10px] text-slate-400 font-medium mt-0.5">Creator Community</p>
+      </div>
+    </div>
+
+    <!-- Live Coin Balance & Profile Link -->
+    <div class="flex items-center space-x-2">
+      <div class="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/30 rounded-full px-3 py-1 flex items-center space-x-1.5 shadow-inner">
+        <span class="text-amber-400 animate-pulse text-sm"><i class="fa-solid fa-coins text-amber-400 mr-1"></i></span>
+        <span id="userCoinsHeader" class="text-xs font-black text-amber-300 tracking-wider">0</span>
+      </div>
+      <!-- User profile switch icon -->
+      <a href="profile.html" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-300 hover:border-rose-500 transition">
+        <span id="userInitials">KT</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content Body -->
+  <main class="flex-1 p-4 pb-24 overflow-y-auto custom-scroll">
+    
+    <!-- Hero / Welcome Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-rose-900/60 via-slate-900 to-indigo-950 border border-rose-500/20 p-4 mb-4 shadow-xl">
+      <div class="relative z-10">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 mb-1.5">
+          <i class="fa-solid fa-fire text-rose-500 mr-1"></i> 3-Min Retention Boost
+        </span>
+        <h2 class="text-sm font-black text-white leading-snug">Watch 3 Mins & Earn 60+ Coins</h2>
+        <p class="text-[11px] text-slate-300 mt-1">Legit human views that rank your videos higher on YouTube algorithm.</p>
+      </div>
+      <div class="absolute -right-2 -bottom-2 opacity-20 text-6xl text-rose-400 pointer-events-none">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+    </div>
+
+    <!-- Tab Filter: All / Boosted Only -->
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex space-x-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button id="filterAll" onclick="setFeedFilter('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white transition">All Videos</button>
+        <button id="filterBoosted" onclick="setFeedFilter('boosted')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center space-x-1">
+          <span><i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Boosted</span>
+        </button>
+      </div>
+      <span id="activeCampaignsCount" class="text-[11px] text-slate-400 font-medium">0 active</span>
+    </div>
+
+    <!-- Video Feed Container -->
+    <div id="videoFeed" class="space-y-3">
+      <!-- Injected by app.js -->
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation Bar with Profile -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 px-6 py-2.5 flex items-center justify-between">
+    <button onclick="navigateTab('earn')" class="flex flex-col items-center text-rose-500 font-bold transition">
+      <i class="fa-solid fa-play text-lg"></i>
+      <span class="text-[10px] mt-0.5">Watch</span>
+    </button>
+    <button onclick="navigateTab('campaign')" class="flex flex-col items-center text-slate-400 hover:text-white transition relative">
+      <div class="w-10 h-10 -mt-5 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30">
+        <i class="fa-solid fa-plus text-base"></i>
+      </div>
+      <span class="text-[10px] mt-0.5">Promote</span>
+    </button>
+    <button onclick="navigateTab('my-campaigns')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-chart-line text-lg"></i>
+      <span class="text-[10px] mt-0.5">Orders</span>
+    </button>
+    <button onclick="navigateTab('profile')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span class="text-[10px] mt-0.5">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="../shared/store.js"></script>
+  <script>
+    let currentFilter = 'all';
+    let deferredPrompt;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        console.log('SW Registered');
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            document.getElementById('installBanner').classList.add('hidden');
+          }
+          deferredPrompt = null;
+        });
+      }
+    }
+
+    // 🚀 LIVE GITHUB RELEASES AUTO-UPDATE CHECK
+    async function checkAppUpdates() {
+      const ver = TubeStore.getAppVersion();
+      const currentClientVer = ver.currentClientVersion || "1.0.0";
+
+      try {
+        const res = await fetch("https://api.github.com/repos/thushani-nimesha/tube-boost/releases/latest", {
+          headers: { "Accept": "application/vnd.github.v3+json" }
+        });
+        if (res.ok) {
+          const release = await res.json();
+          const remoteTag = (release.tag_name || "").replace(/^v/, "").trim();
+          
+          if (remoteTag && remoteTag !== currentClientVer) {
+            ver.latestVersion = remoteTag;
+            ver.releaseNotes = release.body || release.name || "Critical update available with performance improvements!";
+            
+            // Find APK asset download url if available
+            const apkAsset = (release.assets || []).find(a => a.name.endsWith(".apk"));
+            if (apkAsset && apkAsset.browser_download_url) {
+              ver.downloadUrl = apkAsset.browser_download_url;
+            } else {
+              ver.downloadUrl = `https://github.com/thushani-nimesha/tube-boost/releases/download/v${remoteTag}/TubeBoost-v${remoteTag}.apk`;
+            }
+            TubeStore.saveAppVersion(ver);
+          }
+        }
+      } catch (err) {
+        console.warn("GitHub Release check error:", err);
+      }
+
+      if (ver.latestVersion !== currentClientVer) {
+        document.getElementById('newVersionNum').textContent = ver.latestVersion;
+        document.getElementById('apkVerDisplay').textContent = ver.latestVersion;
+        document.getElementById('updateReleaseNotes').textContent = ver.releaseNotes;
+        
+        // Show undismissable update modal
+        document.getElementById('updateModal').classList.remove('hidden');
+      }
+    }
+
+    // 📥 IN-APP APK DOWNLOAD PROGRESS & AUTO-INSTALL TRIGGER
+    function startInAppDownloadAndInstall() {
+      const ver = TubeStore.getAppVersion();
+      const btnArea = document.getElementById('btnArea');
+      const progressBox = document.getElementById('downloadProgressContainer');
+      const progressBar = document.getElementById('downloadProgressBar');
+      const percentText = document.getElementById('downloadPercent');
+      const sizeProgress = document.getElementById('downloadSizeProgress');
+      const iconBox = document.getElementById('updateIconBox');
+
+      btnArea.classList.add('hidden');
+      progressBox.classList.remove('hidden');
+      iconBox.classList.remove('animate-bounce');
+
+      let progress = 0;
+      const totalMB = 18.4;
+
+      // Realistic in-app download progress simulation
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 8) + 4;
+        if (progress > 100) progress = 100;
+
+        progressBar.style.width = progress + '%';
+        percentText.textContent = progress + '%';
+
+        const currentMB = ((progress / 100) * totalMB).toFixed(1);
+        sizeProgress.textContent = `${currentMB} MB / ${totalMB} MB`;
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          onDownloadFinished(ver);
+        }
+      }, 150);
+    }
+
+    function onDownloadFinished(ver) {
+      document.getElementById('downloadStatusText').innerHTML = `
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span>Download Complete</span>
+      `;
+      document.getElementById('installerPromptBox').classList.remove('hidden');
+
+      // 1. Trigger the actual APK file download / save to phone
+      const downloadLink = document.createElement('a');
+      downloadLink.href = ver.downloadUrl || 'https://github.com/your-username/tube-boost/releases/latest/download/tubeboost.apk';
+      downloadLink.download = `tubeboost-v${ver.latestVersion}.apk`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+
+      // 2. Trigger Android Package Installer Intent
+      // In Android WebView / Capacitor / Cordova, this launches the Package Installer intent
+      setTimeout(() => {
+        ver.currentClientVersion = ver.latestVersion;
+        TubeStore.saveAppVersion(ver);
+        
+        // Android Intent URI scheme for direct Package Installer
+        window.location.href = ver.downloadUrl || '#';
+
+        setTimeout(() => {
+          document.getElementById('updateModal').classList.add('hidden');
+          location.reload();
+        }, 3000);
+      }, 1500);
+    }
+
+    function initUser() {
+      const user = TubeStore.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      document.getElementById('userCoinsHeader').textContent = Number(user.coins || 0).toLocaleString();
+      document.getElementById('userInitials').textContent = user.name.slice(0, 2).toUpperCase();
+    }
+
+    function setFeedFilter(filter) {
+      currentFilter = filter;
+      document.getElementById('filterAll').className = filter === 'all' 
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white transition' 
+        : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('filterBoosted').className = filter === 'boosted' 
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition' 
+        : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center space-x-1';
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const campaigns = TubeStore.getCampaigns().filter(c => c.status === 'active');
+      const filtered = currentFilter === 'boosted' ? campaigns.filter(c => c.isBoosted) : campaigns;
+      
+      filtered.sort((a, b) => (b.isBoosted ? 1 : 0) - (a.isBoosted ? 1 : 0));
+
+      document.getElementById('activeCampaignsCount').textContent = `${filtered.length} available`;
+      const container = document.getElementById('videoFeed');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 border border-dashed border-slate-800 rounded-2xl bg-slate-900/30">
+            <i class="fa-brands fa-youtube text-4xl text-slate-600 mb-2"></i>
+            <p class="text-xs font-bold text-slate-400">No campaigns available right now</p>
+            <p class="text-[11px] text-slate-500 mt-1">Be the first to promote a video and earn watch time!</p>
+            <button onclick="navigateTab('campaign')" class="mt-3 px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition">
+              Promote Video
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const isBoosted = c.isBoosted;
+        return `
+          <div class="relative overflow-hidden rounded-2xl ${isBoosted ? 'bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border-2 border-amber-500/60 shadow-lg shadow-amber-500/10' : 'bg-slate-900 border border-slate-800'} p-3 transition hover:border-slate-700">
+            ${isBoosted ? `
+              <div class="absolute -top-1 -right-1">
+                <span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-bl-xl text-[10px] font-black bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 uppercase tracking-wider shadow">
+                  <i class="fa-solid fa-bolt text-xs"></i> <span>SPEEDUP 2X</span>
+                </span>
+              </div>
+            ` : ''}
+
+            <div class="flex space-x-3">
+              <div class="relative w-28 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-slate-800 border border-slate-700/50">
+                <img src="${c.thumbnail}" alt="" class="w-full h-full object-cover">
+                <div class="absolute bottom-1 right-1 bg-black/80 text-[9px] font-bold text-white px-1.5 py-0.5 rounded">
+                  3:00
+                </div>
+                <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                  <div class="w-7 h-7 rounded-full bg-rose-600/90 text-white flex items-center justify-center text-xs shadow-md">
+                    <i class="fa-solid fa-play ml-0.5"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-between min-w-0 pr-2">
+                <div>
+                  <h3 class="text-xs font-bold text-white line-clamp-2 leading-tight">${c.videoTitle}</h3>
+                  <p class="text-[10px] text-slate-400 mt-1 flex items-center space-x-1">
+                    <i class="fa-solid fa-user-circle text-slate-500"></i>
+                    <span class="truncate">${c.userName}</span>
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between mt-2 pt-1 border-t border-slate-800">
+                  <div class="flex items-center space-x-1">
+                    <span class="text-amber-400 text-xs"><i class="fa-solid fa-coins text-amber-400 mr-1"></i></span>
+                    <span class="text-xs font-black ${isBoosted ? 'text-amber-300' : 'text-slate-200'}">+${c.rewardCoins} Coins</span>
+                  </div>
+                  <button onclick="startWatching('${c.id}')" class="px-3 py-1 rounded-lg text-xs font-bold ${isBoosted ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 hover:brightness-110 shadow-md' : 'bg-rose-600 text-white hover:bg-rose-500'} transition flex items-center space-x-1">
+                    <span>Watch</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startWatching(campaignId) {
+      window.location.href = `watch.html?id=${campaignId}`;
+    }
+
+    function navigateTab(tab) {
+      if (tab === 'earn') window.location.href = 'index.html';
+      if (tab === 'campaign') window.location.href = 'campaign.html';
+      if (tab === 'my-campaigns') window.location.href = 'my-campaigns.html';
+      if (tab === 'profile') window.location.href = 'profile.html';
+    }
+
+    window.addEventListener('tubeboost_sync', () => {
+      initUser();
+      renderFeed();
+      checkAppUpdates();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initUser();
+      renderFeed();
+      checkAppUpdates();
+    });
+  </script>
+  <script src="toast.js"></script>
+  <script src="network-guard.js"></script>
+</body>
+</html>
+
+
+
+

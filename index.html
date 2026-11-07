@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TubeBoost - Interactive Simulator & App Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .phone-shadow {
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px rgba(244, 63, 94, 0.15);
+    }
+    /* Hide scrollbar completely everywhere */
+    *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    * {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-rose-500 selection:text-white overflow-x-hidden">
+
+  <!-- Top Showcase Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+        <i class="fa-brands fa-youtube text-white text-xl"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="text-base font-extrabold text-white">TubeBoost Studio</h1>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30">v1.0 Live</span>
+        </div>
+        <p class="text-xs text-slate-400">Interactive Phone Simulator & Admin Launcher</p>
+      </div>
+    </div>
+
+    <!-- Quick Switcher Buttons -->
+    <div class="flex items-center space-x-3">
+      <button onclick="setScreen('app/index.html')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-play text-rose-400"></i>
+        <span>Watch & Earn</span>
+      </button>
+      <button onclick="setScreen('app/campaign.html')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-bolt text-amber-400"></i>
+        <span>Promote (SpeedUp)</span>
+      </button>
+      <button onclick="setScreen('app/profile.html')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-user text-rose-400"></i>
+        <span>Profile & Gift</span>
+      </button>
+      <button onclick="setScreen('app/login.html')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition flex items-center space-x-1.5">
+        <i class="fa-brands fa-google text-emerald-400"></i>
+        <span>Google Sign-In</span>
+      </button>
+      <a href="admin/index.html" target="_blank" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 hover:brightness-110 text-xs font-black text-white shadow-lg shadow-rose-500/20 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Admin Panel (Localhost)</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Showcase Workspace -->
+  <main class="flex-1 max-w-7xl mx-auto w-full p-6 flex flex-col lg:flex-row items-center justify-center gap-10">
+
+    <!-- Left Info & Feature Highlights -->
+    <div class="max-w-md space-y-5 text-center lg:text-left">
+      <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+        <span><i class="fa-solid fa-bolt text-amber-400 mr-1"></i></span> <span>SpeedUp 2X Feature Live</span>
+      </span>
+      <h2 class="text-3xl font-black text-white leading-tight">
+        Gain 4,000 Watch Hours & Subscribers with Real Creators
+      </h2>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        YouTube algorithm requires real watch duration. TubeBoost enforces an unbroken <strong>3-minute (180s) watch timer</strong> before coins are unlocked, guaranteeing genuine audience retention for your channel.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 text-left">
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-rose-400 text-base mb-1">⏱️ 3 Mins Minimum</div>
+          <p class="text-[11px] text-slate-400">High average view duration protects against algorithm drop-offs.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-amber-400 text-base mb-1"><i class="fa-solid fa-bolt text-amber-400 mr-1"></i> SpeedUp Boost</div>
+          <p class="text-[11px] text-slate-400">Spend +50% extra coins to push your video to the top of everyone's feed.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-sky-400 text-base mb-1">🛡️ Anti-Cheat Engine</div>
+          <p class="text-[11px] text-slate-400">Pauses timer on tab blur or playback freeze.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-emerald-400 text-base mb-1">👑 Local Admin</div>
+          <p class="text-[11px] text-slate-400">Add/deduct coins instantly from the HTML control panel.</p>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-rose-950/20 border border-rose-500/20 flex items-center justify-between">
+        <div class="text-left">
+          <span class="text-[10px] text-rose-300 uppercase font-black tracking-wider">Test Account Active</span>
+          <p class="text-xs font-bold text-white">Kasun Tech LK (1,250 <i class="fa-solid fa-coins text-amber-400 mr-1"></i>)</p>
+        </div>
+        <a href="admin/index.html" target="_blank" class="text-xs font-bold text-rose-400 hover:text-rose-300 underline">
+          Edit Coins in Admin →
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Realistic Mobile Phone Mockup -->
+    <div class="relative flex items-center justify-center">
+      
+      <!-- Phone Chassis -->
+      <div class="w-[380px] h-[770px] bg-slate-900 rounded-[52px] p-3.5 border-4 border-slate-700 phone-shadow relative flex flex-col">
+        
+        <!-- Top Speaker & Camera Dynamic Island -->
+        <div class="w-full flex justify-center mb-1">
+          <div class="w-28 h-5 bg-black rounded-full flex items-center justify-between px-3">
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-800"></div>
+            <div class="w-2 h-2 rounded-full bg-emerald-500/40"></div>
+          </div>
+        </div>
+
+        <!-- Phone Screen Frame with Clean Hidden Scrollbar -->
+        <div class="w-full h-full rounded-[40px] overflow-hidden bg-slate-950 border border-slate-800/80 relative">
+          <iframe id="phoneSimulatorFrame" src="app/index.html" class="w-full h-full border-none" style="overflow: hidden; scrollbar-width: none;"></iframe>
+        </div>
+
+        <!-- Home Indicator Bar -->
+        <div class="w-full flex justify-center mt-2">
+          <div class="w-32 h-1 bg-slate-600 rounded-full"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="border-t border-slate-800/60 py-3 text-center text-xs text-slate-500">
+    TubeBoost YouTube Creator Community • 100% Free Firebase Compatible • Pure HTML/JS Local Admin
+  </footer>
+
+  <script>
+    function setScreen(path) {
+      document.getElementById('phoneSimulatorFrame').src = path;
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TubeBoost - Master Admin Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+  <!-- Top Admin Bar -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 py-4 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+        <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="text-base font-black text-white">TubeBoost Master Console</h1>
+          <span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30">ADMIN</span>
+        </div>
+        <p class="text-xs text-slate-400">Coins, Users, Campaigns & GitHub APK Updates</p>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <a href="../index.html" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-mobile-screen"></i>
+        <span>Open App Preview</span>
+      </a>
+      <button onclick="refreshAll()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+        <i class="fa-solid fa-arrows-rotate text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
+
+    <!-- KPI Metric Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div class="flex justify-between items-center text-slate-400 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider">Total Users</span>
+          <i class="fa-solid fa-users text-rose-400"></i>
+        </div>
+        <div id="statTotalUsers" class="text-2xl font-black text-white">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Active content creators</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div class="flex justify-between items-center text-slate-400 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider">Circulating Coins</span>
+          <i class="fa-solid fa-coins text-amber-400"></i>
+        </div>
+        <div id="statTotalCoins" class="text-2xl font-black text-amber-300">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Total user balances</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div class="flex justify-between items-center text-slate-400 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider">Active Campaigns</span>
+          <i class="fa-solid fa-bullhorn text-sky-400"></i>
+        </div>
+        <div id="statActiveCampaigns" class="text-2xl font-black text-sky-300">0</div>
+        <p class="text-[11px] text-slate-500 mt-1">Running YouTube orders</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div class="flex justify-between items-center text-slate-400 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider">Delivered Watch Time</span>
+          <i class="fa-solid fa-clock text-emerald-400"></i>
+        </div>
+        <div id="statDeliveredHours" class="text-2xl font-black text-emerald-300">0 hrs</div>
+        <p class="text-[11px] text-slate-500 mt-1">3-Minute Verified Views</p>
+      </div>
+    </div>
+
+    <!-- Section 0: 🚀 GITHUB RELEASE & DIRECT APK UPDATER -->
+    <div class="bg-gradient-to-r from-slate-900 via-rose-950/20 to-slate-900 border-2 border-rose-500/40 rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h2 class="text-base font-black text-white flex items-center space-x-2">
+              <i class="fa-solid fa-cloud-arrow-up text-rose-400"></i>
+              <span>GitHub Release & Direct APK Updater</span>
+            </h2>
+            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30">MANDATORY UPDATE</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">When you release an update here, users cannot bypass it — they must click to download the new APK!</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">New Version (e.g. 1.2.0)</label>
+          <input id="newAppVersionInput" type="text" value="1.2.0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Direct APK Download Link (GitHub Release)</label>
+          <input id="apkDownloadUrlInput" type="text" value="https://github.com/your-username/tube-boost/releases/latest/download/tubeboost.apk" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Release Notes (Changelog)</label>
+          <input id="releaseNotesInput" type="text" value="Added Daily Bonus Wheel & 3-Min Watch fixes!" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-800">
+        <span class="text-xs text-slate-400">Current Live Version: <strong id="lblLiveVersion" class="text-white">1.0.0</strong></span>
+        <button onclick="publishAppUpdate()" class="px-5 py-2 bg-gradient-to-r from-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs rounded-xl shadow-lg transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Release New APK Update</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 1: User Management & Coins Editor -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center space-x-2">
+            <i class="fa-solid fa-wallet text-amber-400"></i>
+            <span>User Management & Coin Adjustments</span>
+          </h2>
+          <p class="text-xs text-slate-400">Instantly add or deduct coins for any user account</p>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <input id="userSearchInput" oninput="filterUsers()" type="text" placeholder="Search user name or email..." 
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 w-64">
+          <button onclick="promptCreateUser()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl transition flex items-center space-x-1">
+            <i class="fa-solid fa-user-plus"></i> <span>Add User</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <th class="py-3 px-4">User</th>
+              <th class="py-3 px-4">Role</th>
+              <th class="py-3 px-4">Coin Balance</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Quick Coin Actions</th>
+              <th class="py-3 px-4 text-right">Account Control</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody" class="divide-y divide-slate-800 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 2: Campaigns Monitoring & Control -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center space-x-2">
+            <i class="fa-brands fa-youtube text-rose-500"></i>
+            <span>All YouTube Campaigns</span>
+          </h2>
+          <p class="text-xs text-slate-400">Monitor views delivery, SpeedUp boost status, and manage campaigns</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <th class="py-3 px-4">Video & Creator</th>
+              <th class="py-3 px-4">SpeedUp Boost</th>
+              <th class="py-3 px-4">Progress (Views)</th>
+              <th class="py-3 px-4">Watch Hours Delivered</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="campaignsTableBody" class="divide-y divide-slate-800 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 3: Global Economy Settings -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-base font-bold text-white flex items-center space-x-2 mb-1">
+        <i class="fa-solid fa-sliders text-sky-400"></i>
+        <span>Global Economy & Coin Rewards Settings</span>
+      </h2>
+      <p class="text-xs text-slate-400 mb-4">Configure reward amounts without altering code</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">3-Min Watch Reward (Coins)</label>
+          <input id="cfgWatchReward" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Like Reward (Coins)</label>
+          <input id="cfgLikeReward" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Subscribe Reward (Coins)</label>
+          <input id="cfgSubReward" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Comment Reward (Coins)</label>
+          <input id="cfgCommentReward" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button onclick="saveConfigSettings()" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-lg transition">
+          Save Settings
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="../shared/store.js"></script>
+  <script>
+    function refreshAll() {
+      renderStats();
+      renderUsers();
+      renderCampaigns();
+      loadSettings();
+      loadVersionData();
+    }
+
+    function loadVersionData() {
+      const ver = TubeStore.getAppVersion();
+      document.getElementById('lblLiveVersion').textContent = ver.latestVersion;
+      document.getElementById('newAppVersionInput').value = ver.latestVersion;
+      document.getElementById('releaseNotesInput').value = ver.releaseNotes;
+      document.getElementById('apkDownloadUrlInput').value = ver.downloadUrl;
+    }
+
+    function publishAppUpdate() {
+      const newVer = document.getElementById('newAppVersionInput').value.trim();
+      const apkUrl = document.getElementById('apkDownloadUrlInput').value.trim();
+      const notes = document.getElementById('releaseNotesInput').value.trim();
+
+      if (!newVer) {
+        alert("Please enter a version number (e.g. 1.2.0)");
+        return;
+      }
+
+      const ver = TubeStore.getAppVersion();
+      ver.latestVersion = newVer;
+      ver.downloadUrl = apkUrl || "https://github.com/your-username/tube-boost/releases/latest/download/tubeboost.apk";
+      ver.releaseNotes = notes || "Performance updates & bug fixes";
+      ver.forceUpdate = true; // Always strict
+
+      TubeStore.saveAppVersion(ver);
+      alert(`🚀 App Update v${newVer} pushed successfully! All users will now see the mandatory update screen!`);
+      refreshAll();
+    }
+
+    function renderStats() {
+      const users = TubeStore.getUsers();
+      const camps = TubeStore.getCampaigns();
+
+      document.getElementById('statTotalUsers').textContent = users.length;
+      
+      const totalCoins = users.reduce((sum, u) => sum + (u.coins || 0), 0);
+      document.getElementById('statTotalCoins').textContent = totalCoins.toLocaleString() + ' <i class="fa-solid fa-coins text-amber-400 mr-1"></i>';
+
+      const activeCamps = camps.filter(c => c.status === 'active');
+      document.getElementById('statActiveCampaigns').textContent = activeCamps.length;
+
+      const totalDeliveredViews = camps.reduce((sum, c) => sum + (c.completedViews || 0), 0);
+      const totalHours = ((totalDeliveredViews * 3) / 60).toFixed(1);
+      document.getElementById('statDeliveredHours').textContent = totalHours + ' hrs';
+    }
+
+    function renderUsers(filteredUsers = null) {
+      const users = filteredUsers || TubeStore.getUsers();
+      const tbody = document.getElementById('usersTableBody');
+
+      tbody.innerHTML = users.map(u => {
+        const isBanned = u.status === 'banned';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-white">${u.name}</div>
+              <div class="text-[11px] text-slate-400">${u.email}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.role === 'admin' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'}">
+                ${u.role.toUpperCase()}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-black text-amber-300">
+              <i class="fa-solid fa-coins text-amber-400 mr-1"></i> ${Number(u.coins || 0).toLocaleString()}
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isBanned ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                ${u.status.toUpperCase()}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1">
+              <button onclick="modifyCoins('${u.id}', 100)" class="px-2 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 font-bold rounded-lg transition border border-emerald-500/30">
+                +100
+              </button>
+              <button onclick="modifyCoins('${u.id}', 500)" class="px-2 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 font-bold rounded-lg transition border border-emerald-500/30">
+                +500
+              </button>
+              <button onclick="modifyCoins('${u.id}', -100)" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 font-bold rounded-lg transition border border-rose-500/30">
+                -100
+              </button>
+              <button onclick="customCoinsPrompt('${u.id}')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg transition">
+                Custom
+              </button>
+            </td>
+            <td class="py-3 px-4 text-right">
+              ${isBanned ? `
+                <button onclick="toggleUserStatus('${u.id}', 'active')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition text-[11px]">
+                  Unban
+                </button>
+              ` : `
+                <button onclick="toggleUserStatus('${u.id}', 'banned')" class="px-2.5 py-1 bg-rose-600/30 hover:bg-rose-600 text-rose-300 hover:text-white font-bold rounded-lg transition text-[11px]">
+                  Ban
+                </button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function modifyCoins(userId, amount) {
+      TubeStore.updateUserCoins(userId, amount);
+      refreshAll();
+    }
+
+    function customCoinsPrompt(userId) {
+      const input = prompt("Enter coins amount to add (positive) or deduct (negative, e.g. -200):");
+      if (input !== null) {
+        const val = parseInt(input);
+        if (!isNaN(val)) {
+          modifyCoins(userId, val);
+        }
+      }
+    }
+
+    function toggleUserStatus(userId, status) {
+      TubeStore.setUserStatus(userId, status);
+      refreshAll();
+    }
+
+    function filterUsers() {
+      const q = document.getElementById('userSearchInput').value.toLowerCase();
+      const users = TubeStore.getUsers().filter(u => 
+        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+      );
+      renderUsers(users);
+    }
+
+    function promptCreateUser() {
+      const name = prompt("Enter new user's name:");
+      if (!name) return;
+      const email = prompt("Enter user's email:");
+      if (!email) return;
+
+      const users = TubeStore.getUsers();
+      users.push({
+        id: "usr_" + Date.now(),
+        name: name,
+        email: email,
+        coins: 150,
+        role: "creator",
+        status: "active",
+        joinedAt: new Date().toISOString().split('T')[0]
+      });
+      TubeStore.saveUsers(users);
+      refreshAll();
+    }
+
+    function renderCampaigns() {
+      const camps = TubeStore.getCampaigns();
+      const tbody = document.getElementById('campaignsTableBody');
+
+      tbody.innerHTML = camps.map(c => {
+        const percent = Math.min(100, Math.floor((c.completedViews / c.targetViews) * 100));
+        const watchHours = ((c.completedViews * 3) / 60).toFixed(1);
+        const isPaused = c.status === 'paused';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-3">
+                <img src="${c.thumbnail}" class="w-12 h-9 object-cover rounded-lg bg-slate-800 flex-shrink-0" alt="">
+                <div class="min-w-0">
+                  <div class="font-bold text-white line-clamp-1">${c.videoTitle}</div>
+                  <div class="text-[11px] text-slate-400">By ${c.userName}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              ${c.isBoosted ? `
+                <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <i class="fa-solid fa-bolt text-xs"></i> <span>SPEEDUP</span>
+                </span>
+              ` : `
+                <span class="text-slate-500 font-semibold text-[11px]">Normal</span>
+              `}
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-white mb-1">${c.completedViews} / ${c.targetViews} (${percent}%)</div>
+              <div class="w-32 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-rose-500 h-full rounded-full" style="width: ${percent}%"></div>
+              </div>
+            </td>
+            <td class="py-3 px-4 font-bold text-rose-400">
+              ${watchHours} hrs
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.status === 'active' ? 'bg-emerald-500/20 text-emerald-300' : isPaused ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">
+                ${c.status.toUpperCase()}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1">
+              <button onclick="toggleCampaignStatus('${c.id}', '${isPaused ? 'active' : 'paused'}')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-lg transition text-[11px]">
+                ${isPaused ? 'Resume' : 'Pause'}
+              </button>
+              <button onclick="deleteCampaignPrompt('${c.id}')" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-bold rounded-lg transition text-[11px]">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleCampaignStatus(campId, status) {
+      TubeStore.updateCampaignStatus(campId, status);
+      refreshAll();
+    }
+
+    function deleteCampaignPrompt(campId) {
+      if (confirm("Are you sure you want to remove this campaign?")) {
+        TubeStore.deleteCampaign(campId);
+        refreshAll();
+      }
+    }
+
+    function loadSettings() {
+      const s = TubeStore.getSettings();
+      document.getElementById('cfgWatchReward').value = s.watchReward;
+      document.getElementById('cfgLikeReward').value = s.likeReward;
+      document.getElementById('cfgSubReward').value = s.subReward;
+      document.getElementById('cfgCommentReward').value = s.commentReward;
+    }
+
+    function saveConfigSettings() {
+      const s = TubeStore.getSettings();
+      s.watchReward = parseInt(document.getElementById('cfgWatchReward').value) || 60;
+      s.likeReward = parseInt(document.getElementById('cfgLikeReward').value) || 25;
+      s.subReward = parseInt(document.getElementById('cfgSubReward').value) || 70;
+      s.commentReward = parseInt(document.getElementById('cfgCommentReward').value) || 35;
+      TubeStore.saveSettings(s);
+      alert("✅ Global Economy Settings saved successfully!");
+      refreshAll();
+    }
+
+    window.addEventListener('tubeboost_sync', refreshAll);
+    document.addEventListener('DOMContentLoaded', refreshAll);
+  </script>
+</body>
+</html>
+

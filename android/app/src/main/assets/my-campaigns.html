@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - TubeBoost</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+  <link rel="stylesheet" href="noscroll.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-rose-500 selection:text-white">
+
+  <!-- Top App Bar -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-2">
+      <div class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-slate-300">
+        <i class="fa-solid fa-chart-pie text-sm"></i>
+      </div>
+      <div>
+        <h2 class="text-xs font-bold text-white">Campaign Analytics</h2>
+        <p class="text-[10px] text-slate-400">Real-time Watch Time Delivery</p>
+      </div>
+    </div>
+    <div class="bg-amber-500/10 border border-amber-500/30 rounded-full px-2.5 py-1 flex items-center space-x-1">
+      <span class="text-amber-400 text-xs"><i class="fa-solid fa-coins text-amber-400 mr-1"></i></span>
+      <span id="userCoinsHeader" class="text-xs font-bold text-amber-300">0</span>
+    </div>
+  </header>
+
+  <main class="flex-1 p-4 pb-24 overflow-y-auto max-w-lg mx-auto w-full">
+
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">My Campaigns</h3>
+      <button onclick="navigateTab('campaign')" class="text-xs font-bold text-rose-400 hover:text-rose-300 flex items-center space-x-1">
+        <i class="fa-solid fa-plus text-[10px]"></i> <span>New Campaign</span>
+      </button>
+    </div>
+
+    <!-- Campaigns List -->
+    <div id="myCampaignsList" class="space-y-3"></div>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 px-6 py-2.5 flex items-center justify-between">
+    <button onclick="navigateTab('earn')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-play text-lg"></i>
+      <span class="text-[10px] mt-0.5">Watch & Earn</span>
+    </button>
+    <button onclick="navigateTab('campaign')" class="flex flex-col items-center text-slate-400 hover:text-white transition relative">
+      <div class="w-10 h-10 -mt-5 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30">
+        <i class="fa-solid fa-plus text-base"></i>
+      </div>
+      <span class="text-[10px] mt-0.5">Promote</span>
+    </button>
+    <button onclick="navigateTab('my-campaigns')" class="flex flex-col items-center text-rose-500 font-bold transition">
+      <i class="fa-solid fa-chart-line text-lg"></i>
+      <span class="text-[10px] mt-0.5">My Orders</span>
+    </button>
+  </nav>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="../shared/store.js"></script>
+  <script>
+    function initPage() {
+      const user = TubeStore.getCurrentUser();
+      if (user) {
+        document.getElementById('userCoinsHeader').textContent = Number(user.coins || 0).toLocaleString();
+      }
+      renderMyCampaigns();
+    }
+
+    function renderMyCampaigns() {
+      const user = TubeStore.getCurrentUser();
+      const allCamp = TubeStore.getCampaigns();
+      const userCamp = allCamp.filter(c => c.userId === user.id);
+      const container = document.getElementById('myCampaignsList');
+
+      if (userCamp.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 border border-dashed border-slate-800 rounded-2xl bg-slate-900/30">
+            <i class="fa-solid fa-layer-group text-3xl text-slate-600 mb-2"></i>
+            <p class="text-xs font-bold text-slate-400">No campaigns launched yet</p>
+            <p class="text-[11px] text-slate-500 mt-1">Promote your first YouTube video to start gaining views and subscribers!</p>
+            <button onclick="navigateTab('campaign')" class="mt-3 px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition">
+              Create Campaign
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = userCamp.map(c => {
+        const percent = Math.min(100, Math.floor((c.completedViews / c.targetViews) * 100));
+        const watchHoursDelivered = ((c.completedViews * 3) / 60).toFixed(1);
+        const totalTargetHours = ((c.targetViews * 3) / 60).toFixed(1);
+        const isDone = c.completedViews >= c.targetViews || c.status === 'completed';
+
+        return `
+          <div class="bg-slate-900 border ${c.isBoosted ? 'border-amber-500/40 bg-gradient-to-br from-amber-950/20 to-slate-900' : 'border-slate-800'} rounded-2xl p-4 shadow-xl">
+            <div class="flex items-start justify-between">
+              <div class="flex space-x-3 min-w-0 flex-1">
+                <img src="${c.thumbnail}" class="w-16 h-12 object-cover rounded-xl bg-slate-800 flex-shrink-0" alt="">
+                <div class="min-w-0 pr-2">
+                  <h4 class="text-xs font-bold text-white line-clamp-1">${c.videoTitle}</h4>
+                  <div class="flex items-center space-x-2 mt-1">
+                    <span class="px-2 py-0.5 rounded text-[9px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                      ${isDone ? 'Completed' : 'Running'}
+                    </span>
+                    ${c.isBoosted ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300"><i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Boosted</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress section -->
+            <div class="mt-3 pt-3 border-t border-slate-800">
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="text-slate-400 font-medium">Views & Retention (3m):</span>
+                <span class="font-bold text-white">${c.completedViews} / ${c.targetViews} (${percent}%)</span>
+              </div>
+              <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-rose-500 to-amber-400 h-full rounded-full" style="width: ${percent}%"></div>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-2 mt-3 pt-2 text-[11px] text-slate-400 border-t border-slate-800/60">
+                <div class="bg-slate-950 p-2 rounded-xl">
+                  <span class="block text-[10px] text-slate-500 uppercase">Watch Time Delivered</span>
+                  <span class="font-black text-rose-400">${watchHoursDelivered} hrs</span> / ${totalTargetHours} hrs
+                </div>
+                <div class="bg-slate-950 p-2 rounded-xl">
+                  <span class="block text-[10px] text-slate-500 uppercase">Engagements</span>
+                  <span>👍 ${c.completedLikes || 0} Likes &nbsp; 🔔 ${c.completedSubs || 0} Subs</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function navigateTab(tab) {
+      if (tab === 'earn') window.location.href = 'index.html';
+      if (tab === 'campaign') window.location.href = 'campaign.html';
+      if (tab === 'my-campaigns') window.location.href = 'my-campaigns.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+  <script src="toast.js"></script>
+  <script src="network-guard.js"></script>
+</body>
+</html>
+
+
+
+

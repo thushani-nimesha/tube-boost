@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - TubeBoost</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+  <link rel="stylesheet" href="noscroll.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-rose-500 selection:text-white">
+
+  <!-- Top App Bar -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-2">
+      <div class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-slate-300">
+        <i class="fa-solid fa-user-astronaut text-sm text-rose-500"></i>
+      </div>
+      <h2 class="text-xs font-bold text-white">Creator Profile</h2>
+    </div>
+    <button onclick="handleLogout()" class="text-xs text-rose-400 font-bold hover:text-rose-300 flex items-center space-x-1">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Logout</span>
+    </button>
+  </header>
+
+  <main class="flex-1 p-4 pb-24 overflow-y-auto max-w-lg mx-auto w-full">
+
+    <!-- Profile Header Card -->
+    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-5 shadow-2xl text-center relative overflow-hidden mb-4">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 mx-auto flex items-center justify-center text-2xl font-black text-white shadow-xl shadow-rose-500/20 border-2 border-slate-700 mb-3">
+        <span id="profileAvatar">KT</span>
+      </div>
+      <h3 id="profileName" class="text-base font-extrabold text-white">Kasun Tech LK</h3>
+      <p id="profileEmail" class="text-xs text-slate-400 mt-0.5">kasun.tech@gmail.com</p>
+      
+      <div class="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold mt-2">
+        <i class="fa-brands fa-youtube"></i> <span>Verified Creator</span>
+      </div>
+
+      <!-- Live Coin Balance Card -->
+      <div class="mt-4 p-3 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/30 flex items-center justify-between">
+        <div class="text-left">
+          <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Available Balance</span>
+          <div class="flex items-center space-x-1.5 mt-0.5">
+            <span class="text-amber-400 text-lg"><i class="fa-solid fa-coins text-amber-400 mr-1"></i></span>
+            <span id="profileCoins" class="text-xl font-black text-amber-300">1,250</span>
+          </div>
+        </div>
+        <button onclick="navigateTab('earn')" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-md transition">
+          Earn More
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Creator Stats -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">My Campaigns</span>
+        <div id="statUserCamps" class="text-lg font-black text-white mt-1">0</div>
+        <p class="text-[10px] text-slate-500 mt-0.5">Videos Promoted</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Delivered</span>
+        <div id="statUserHours" class="text-lg font-black text-rose-400 mt-1">0 hrs</div>
+        <p class="text-[10px] text-slate-500 mt-0.5">Watch Time Received</p>
+      </div>
+    </div>
+
+    <!-- Daily Bonus / Spin Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl mb-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-lg">
+            <i class="fa-solid fa-gift text-amber-400 mr-1"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-white">Daily Check-in Bonus</h4>
+            <p class="text-[10px] text-slate-400">Claim 50 free coins every 24 hours</p>
+          </div>
+        </div>
+        <button id="dailyBonusBtn" onclick="claimDailyBonus()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md transition">
+          Claim +50
+        </button>
+      </div>
+    </div>
+
+    <!-- Referral / Invite Link -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+      <h4 class="text-xs font-bold text-white flex items-center space-x-1.5 mb-1">
+        <i class="fa-solid fa-users text-sky-400"></i>
+        <span>Invite Creator Friends</span>
+      </h4>
+      <p class="text-[11px] text-slate-400 mb-3">Earn <strong>100 Coins</strong> for each creator who joins through your link!</p>
+      
+      <div class="flex items-center space-x-2">
+        <input id="refLinkInput" type="text" readonly value="https://tubeboost.app/ref/kt101" 
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300 font-mono">
+        <button onclick="copyRefLink()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition">
+          Copy
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation Bar with Profile Tab -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 px-6 py-2.5 flex items-center justify-between">
+    <button onclick="navigateTab('earn')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-play text-lg"></i>
+      <span class="text-[10px] mt-0.5">Watch</span>
+    </button>
+    <button onclick="navigateTab('campaign')" class="flex flex-col items-center text-slate-400 hover:text-white transition relative">
+      <div class="w-10 h-10 -mt-5 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30">
+        <i class="fa-solid fa-plus text-base"></i>
+      </div>
+      <span class="text-[10px] mt-0.5">Promote</span>
+    </button>
+    <button onclick="navigateTab('my-campaigns')" class="flex flex-col items-center text-slate-400 hover:text-white transition">
+      <i class="fa-solid fa-chart-line text-lg"></i>
+      <span class="text-[10px] mt-0.5">Orders</span>
+    </button>
+    <button onclick="navigateTab('profile')" class="flex flex-col items-center text-rose-500 font-bold transition">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span class="text-[10px] mt-0.5">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="../shared/store.js"></script>
+  <script>
+    function initPage() {
+      const user = TubeStore.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      document.getElementById('profileAvatar').textContent = user.name.slice(0, 2).toUpperCase();
+      document.getElementById('profileName').textContent = user.name;
+      document.getElementById('profileEmail').textContent = user.email;
+      document.getElementById('profileCoins').textContent = Number(user.coins || 0).toLocaleString();
+
+      const allCamps = TubeStore.getCampaigns();
+      const userCamps = allCamps.filter(c => c.userId === user.id);
+      document.getElementById('statUserCamps').textContent = userCamps.length;
+
+      const totalDeliveredViews = userCamps.reduce((sum, c) => sum + (c.completedViews || 0), 0);
+      const totalHours = ((totalDeliveredViews * 3) / 60).toFixed(1);
+      document.getElementById('statUserHours').textContent = totalHours + ' hrs';
+
+      document.getElementById('refLinkInput').value = `https://tubeboost.app/ref/${user.id}`;
+    }
+
+    function claimDailyBonus() {
+      const user = TubeStore.getCurrentUser();
+      TubeStore.updateUserCoins(user.id, 50);
+      const btn = document.getElementById('dailyBonusBtn');
+      btn.disabled = true;
+      btn.className = "px-3 py-1.5 rounded-xl bg-emerald-600/30 text-emerald-300 font-bold text-xs cursor-not-allowed";
+      btn.innerHTML = `<i class="fa-solid fa-check"></i> Claimed`;
+      initPage();
+      alert("🎉 You claimed your Daily Bonus of +50 Coins!");
+    }
+
+    function copyRefLink() {
+      const copyText = document.getElementById("refLinkInput");
+      copyText.select();
+      document.execCommand("copy");
+      alert("📋 Referral link copied to clipboard!");
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("tubeboost_current_user");
+      window.location.href = 'login.html';
+    }
+
+    function navigateTab(tab) {
+      if (tab === 'earn') window.location.href = 'index.html';
+      if (tab === 'campaign') window.location.href = 'campaign.html';
+      if (tab === 'my-campaigns') window.location.href = 'my-campaigns.html';
+      if (tab === 'profile') window.location.href = 'profile.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+  <script src="toast.js"></script>
+  <script src="network-guard.js"></script>
+</body>
+</html>
+
+
+
+
