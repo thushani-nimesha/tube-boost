@@ -105,8 +105,17 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void signOutGoogle() {
-            mGoogleSignInClient.signOut();
+        public String getAppVersionName() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "1.0.0";
+            }
+        }
+
+        @JavascriptInterface
+        public void dismissUpdateForSession() {
+            // allows dismissing
         }
     }
 

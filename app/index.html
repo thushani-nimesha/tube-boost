@@ -67,10 +67,13 @@
       </div>
 
       <!-- Action Button Area -->
-      <div id="btnArea" class="mt-5">
+      <div id="btnArea" class="mt-5 space-y-2">
         <button id="btnStartDownload" onclick="startInAppDownloadAndInstall()" class="w-full py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-rose-600 to-amber-500 hover:brightness-110 text-white shadow-xl shadow-rose-500/30 transition flex items-center justify-center space-x-2">
           <i class="fa-solid fa-download text-sm"></i>
           <span>Update Now (Auto Install)</span>
+        </button>
+        <button onclick="dismissUpdateModal()" class="w-full py-2 text-slate-400 hover:text-white font-bold text-xs transition">
+          Continue with current version
         </button>
       </div>
 
@@ -217,8 +220,19 @@
 
     // 🚀 LIVE GITHUB RELEASES AUTO-UPDATE CHECK
     async function checkAppUpdates() {
+      // If user already dismissed in this session, don't show
+      if (sessionStorage.getItem('dismiss_update_session')) return;
+
       const ver = TubeStore.getAppVersion();
-      const currentClientVer = ver.currentClientVersion || "1.0.0";
+      // Get real native installed version from Android bridge if available
+      let currentClientVer = "1.0.1";
+      if (window.AndroidAuth && window.AndroidAuth.getAppVersionName) {
+        try {
+          currentClientVer = window.AndroidAuth.getAppVersionName();
+        } catch (e) {}
+      } else if (ver.currentClientVersion) {
+        currentClientVer = ver.currentClientVersion;
+      }
 
       try {
         const res = await fetch("https://api.github.com/repos/thushani-nimesha/tube-boost/releases/latest", {
@@ -232,7 +246,6 @@
             ver.latestVersion = remoteTag;
             ver.releaseNotes = release.body || release.name || "Critical update available with performance improvements!";
             
-            // Find APK asset download url if available
             const apkAsset = (release.assets || []).find(a => a.name.endsWith(".apk"));
             if (apkAsset && apkAsset.browser_download_url) {
               ver.downloadUrl = apkAsset.browser_download_url;
@@ -246,14 +259,18 @@
         console.warn("GitHub Release check error:", err);
       }
 
-      if (ver.latestVersion !== currentClientVer) {
+      // Only show modal if remote release is strictly newer than current installed version
+      if (ver.latestVersion && ver.latestVersion !== currentClientVer) {
         document.getElementById('newVersionNum').textContent = ver.latestVersion;
         document.getElementById('apkVerDisplay').textContent = ver.latestVersion;
         document.getElementById('updateReleaseNotes').textContent = ver.releaseNotes;
-        
-        // Show undismissable update modal
         document.getElementById('updateModal').classList.remove('hidden');
       }
+    }
+
+    function dismissUpdateModal() {
+      sessionStorage.setItem('dismiss_update_session', 'true');
+      document.getElementById('updateModal').classList.add('hidden');
     }
 
     // 📥 IN-APP APK DOWNLOAD PROGRESS & AUTO-INSTALL TRIGGER
